@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3DAph · Aphrodisias in three dimensions (beta)</title>
+<meta name="description" content="3DAph: the inscriptions of late antique Aphrodisias, read in the buildings that carried them. Interactive 3D models built on photogrammetric surveys, with a source and a grade of evidence for every reconstructed part. Public beta: the Bouleuterion.">
+<!-- A public beta: kept out of search engines until the site has its permanent address. Remove this line to allow indexing. -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#101517">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='104 60 292 240'%3E%3Cg fill='none' stroke='%23e5eae8' stroke-width='16'%3E%3Cpath d='M142 72H358M153 95H347M215 138V293M250 138V293M285 138V293M181 183V293M319 183V293'/%3E%3Ccircle cx='153.3' cy='131.7' r='36.7'/%3E%3Ccircle cx='346.7' cy='131.7' r='36.7'/%3E%3C/g%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="3DAph · Aphrodisias in three dimensions">
+<meta property="og:description" content="The inscriptions of late antique Aphrodisias, read in the buildings that carried them. First model online: the Bouleuterion.">
+<meta property="og:url" content="https://poikiloteros.github.io/3DAph_bouleuterion_beta/">
+<meta property="og:image" content="https://poikiloteros.github.io/3DAph_bouleuterion_beta/img/boul-survey.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap">
+<style>
+/* The palette, type and components of the 3DAph model viewers (dark theme), so that the site and the models read as one publication. */
+:root {
+  color-scheme: dark;
+  --bg: #101517; --panel: #161e22; --panel-2: #1b252a; --panel-3: #223036;
+  --ink: #e5eae8; --ink-2: #c4cdd0; --muted: #9aa7ac; --rule: #2a363b; --rule-2: #222d31;
+  --accent: #e0786a; --accent-2: #8fb3c6; --focus: #7cc0e8;
+  --g1: #253494; --g2: #2c7fb8; --g3: #41b6c4; --g4: #a1dab4; --g5: #ffffcc; --gx: #8c8c8c;
+  --font-ui: "IBM Plex Sans Condensed", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-serif: "Gentium Book Plus", "Gentium Plus", "Palatino Linotype", Palatino, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --top-h: 54px; --gut: clamp(16px, 3.4vw, 48px); --measure: 66ch;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--top-h) + 12px); }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font-ui); -webkit-font-smoothing: antialiased; }
+a { color: var(--accent-2); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { color: var(--ink); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+img { max-width: 100%; height: auto; display: block; }
+.mono { font-family: var(--font-mono); }
+.kicker { margin: 0 0 10px; font: 500 11px/1.3 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.wrap { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 var(--gut); }
+h2.sec { margin: 0; font: 400 clamp(28px, 3vw, 40px)/1.08 var(--font-serif); font-variant: small-caps; letter-spacing: .03em; }
+.lede { margin: 12px 0 0; max-width: var(--measure); font: 400 clamp(16px, 1.25vw, 19px)/1.5 var(--font-serif); color: var(--ink-2); }
+.prose p { max-width: var(--measure); font: 16px/1.62 var(--font-serif); color: var(--ink-2); margin: 0 0 12px; }
+.fine { color: var(--muted); font-size: 13px; }
+
+/* top bar, as in the viewers */
+.topbar { position: sticky; top: 0; z-index: 20; height: var(--top-h); display: flex; align-items: center; gap: 16px; padding: 0 var(--gut);
+  border-bottom: 1px solid var(--rule); background: color-mix(in srgb, var(--panel) 94%, transparent); backdrop-filter: blur(6px); }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; color: var(--ink); text-decoration: none; }
+.brand svg { width: 30px; height: 25px; flex: none; }
+.brand b { font: 400 23px/1 var(--font-serif); font-variant: small-caps; letter-spacing: .035em; }
+.brand span { color: var(--muted); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+.nav { display: flex; gap: 2px; margin-left: auto; padding: 3px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--rule-2); }
+.nav a { padding: 6px 12px; border-radius: 6px; font-weight: 500; color: var(--muted); text-decoration: none; white-space: nowrap; }
+.nav a:hover { color: var(--ink); background: var(--panel); }
+.beta { font: 500 11px/1 var(--font-mono); color: var(--muted); letter-spacing: .04em; border: 1px solid var(--rule); border-radius: 6px; padding: 6px 8px; white-space: nowrap; }
+
+/* hero: the inscribed block of the North-West Gate between the erotes of the 2025 page */
+.hero { position: relative; overflow: hidden; min-height: min(860px, calc(100svh - var(--top-h))); display: grid; grid-template-rows: auto 1fr auto;
+  background: radial-gradient(60vw 52vh at 50% 72%, #16252a 0%, var(--bg) 70%); border-bottom: 1px solid var(--rule); }
+.hero-text { position: relative; z-index: 3; text-align: center; padding: clamp(28px, 6vh, 64px) var(--gut) 0; }
+.hero h1 { margin: 0; font: 400 clamp(32px, 4.2vw, 60px)/1.06 var(--font-serif); font-variant: small-caps; letter-spacing: .035em; }
+.hero .sub { margin: 12px auto 0; max-width: 46ch; font: italic 400 clamp(16px, 1.5vw, 21px)/1.4 var(--font-serif); color: var(--ink-2); }
+.cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
+.act { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--rule); background: var(--panel); border-radius: 6px;
+  padding: 9px 15px 9px 12px; font-size: 15px; font-weight: 500; color: var(--ink); text-decoration: none; }
+.act svg { width: 16px; height: 16px; flex: none; }
+.act:hover { border-color: var(--muted); background: var(--panel-2); color: var(--ink); }
+.act.primary { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+.act.primary:hover { background: #fff; color: var(--panel); }
+.figure { position: relative; z-index: 2; display: flex; align-items: flex-end; justify-content: center; min-height: 0; padding-top: 18px; pointer-events: none; }
+.figure .glow { position: absolute; left: 50%; bottom: 4%; width: min(70vw, 900px); height: 80%; transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(52, 104, 104, .34), rgba(16, 21, 23, 0) 100%); }
+.figure .gate { position: relative; width: min(38vw, 480px, 52vh); margin-bottom: 4vh; }
+.figure .eros { position: relative; width: min(19vw, 250px, 30vh); margin-bottom: 1vh; z-index: 1; }
+.figure .eros.l { transform: scaleX(-1); margin-right: calc(-1 * min(6vw, 70px)); }
+.figure .eros.r { margin-left: calc(-1 * min(6vw, 70px)); }
+.hero-foot { position: relative; z-index: 4; display: flex; justify-content: space-between; gap: 16px; padding: 10px var(--gut) 14px;
+  font: 500 11px/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.hero-foot span:last-child { text-align: right; }
+@media (prefers-reduced-motion: no-preference) {
+  .figure .gate { animation: rise 1.1s cubic-bezier(.2, .7, .2, 1) both; }
+  .figure .eros { animation: fade 1.4s .25s ease-out both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6%) scale(.96); } to { opacity: 1; transform: none; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+}
+
+/* the featured model */
+section.block { padding: clamp(44px, 7vh, 88px) 0; border-bottom: 1px solid var(--rule); }
+.feature-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24px; margin-bottom: 22px; }
+.status { display: inline-flex; align-items: center; gap: 8px; font: 500 11px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink);
+  border: 1px solid var(--rule); border-radius: 5px; padding: 6px 8px; background: var(--panel); white-space: nowrap; }
+.status i { width: 7px; height: 7px; border-radius: 50%; background: #5bb39a; box-shadow: 0 0 0 3px rgba(91, 179, 154, .18); }
+.stage { position: relative; aspect-ratio: 16 / 9.4; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; background: var(--panel-2); }
+.stage img.poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
+.stage .veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16, 21, 23, 0) 45%, rgba(16, 21, 23, .82) 100%); }
+.stage .load { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 10px; text-align: center; }
+.stage .load .act { white-space: nowrap; font-size: 16px; padding: 11px 18px 11px 14px; box-shadow: 0 10px 32px rgba(0, 0, 0, .5); }
+.stage .load small { font: 12px/1.4 var(--font-mono); color: var(--ink); background: rgba(16, 21, 23, .72); padding: 4px 8px; border-radius: 4px; }
+.stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--bg); }
+.stage-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.stage-bar .sp { flex: 1; }
+.btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--rule); background: var(--panel); border-radius: 5px; padding: 6px 11px; font-size: 13.5px; font-weight: 500; color: var(--ink); text-decoration: none; }
+.btn:hover { border-color: var(--muted); background: var(--panel-2); color: var(--ink); }
+.btn[hidden] { display: none; }
+.stage:fullscreen { aspect-ratio: auto; border: 0; border-radius: 0; }
+.feature-body { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr); gap: clamp(24px, 4vw, 56px); margin-top: 34px; }
+.goto { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.goto a { display: grid; grid-template-columns: 40px 1fr; gap: 8px; align-items: baseline; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 6px;
+  background: var(--panel); color: var(--ink); text-decoration: none; font-size: 14.5px; }
+.goto a:hover { border-color: var(--muted); background: var(--panel-2); }
+.goto a span:first-child { font: 500 11px var(--font-mono); color: var(--accent-2); }
+.goto a em { font-style: normal; color: var(--muted); }
+.facts { border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); padding: 16px 18px; align-self: start; }
+.facts h3 { margin: 0 0 10px; font: 500 11px/1.3 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.facts dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 7px 14px; margin: 0; }
+.facts dt { font: 500 11.5px/1.6 var(--font-mono); color: var(--muted); }
+.facts dd { margin: 0; font: 14.5px/1.45 var(--font-serif); color: var(--ink-2); }
+.facts .bar { display: flex; height: 10px; border-radius: 3px; overflow: hidden; margin: 6px 0 2px; box-shadow: inset 0 0 0 1px rgba(229, 234, 232, .2); }
+.facts .dl a { font: 500 12.5px var(--font-mono); }
+.triptych { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 34px 0 0; }
+.triptych figure { margin: 0; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; background: var(--panel); }
+.triptych img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.triptych figcaption { padding: 9px 12px 11px; font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--rule); }
+.triptych figcaption b { color: var(--ink); font-weight: 600; }
+
+/* the models */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 14px; margin-top: 26px; }
+.card { display: grid; grid-template-rows: auto 1fr; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; background: var(--panel); color: var(--ink); text-decoration: none; }
+a.card:hover { border-color: var(--muted); }
+.card .pic { position: relative; aspect-ratio: 3 / 2; background: var(--panel-2); }
+.card .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.card .chip { position: absolute; top: 10px; left: 10px; font: 500 11px/1 var(--font-mono); letter-spacing: .04em; color: var(--ink);
+  background: rgba(16, 21, 23, .8); border: 1px solid var(--rule); border-radius: 5px; padding: 6px 8px; }
+.card .chip.live { border-color: #5bb39a; }
+.card .body { padding: 12px 14px 14px; display: grid; gap: 4px; align-content: start; border-top: 1px solid var(--rule); }
+.card h3 { margin: 0; font: 400 20px/1.15 var(--font-serif); }
+.card .what { color: var(--muted); font-size: 14px; }
+.card .meta { font: 400 12px/1.35 var(--font-mono); color: var(--muted); margin-top: 4px; }
+.card.soon .pic img { filter: saturate(.75) brightness(.8); }
+
+/* method */
+.scale { display: grid; gap: 2px; margin: 22px 0 0; max-width: 860px; }
+.scale .row { display: grid; grid-template-columns: 18px 34px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 8px 6px; border-bottom: 1px solid var(--rule-2); }
+.scale .sw { width: 14px; height: 14px; border-radius: 2px; align-self: center; box-shadow: inset 0 0 0 1px rgba(229, 234, 232, .25); }
+.scale .id { font: 500 12px var(--font-mono); color: var(--muted); }
+.scale p { margin: 0; font: 15.5px/1.5 var(--font-serif); color: var(--ink-2); }
+.scale p b { color: var(--ink); font-weight: 700; }
+.principles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; margin-top: 28px; }
+.principles div { border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; background: var(--panel); }
+.principles h3 { margin: 0 0 6px; font: 400 18px/1.2 var(--font-serif); }
+.principles p { margin: 0; font: 14.5px/1.55 var(--font-serif); color: var(--ink-2); }
+
+/* about and footer */
+.about-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(260px, 1fr); gap: clamp(24px, 4vw, 56px); margin-top: 18px; }
+.credits dt { font: 500 11.5px/1.6 var(--font-mono); color: var(--muted); margin-top: 10px; }
+.credits dd { margin: 2px 0 0; font: 15px/1.5 var(--font-serif); color: var(--ink-2); }
+footer { padding: 26px 0 40px; color: var(--muted); font-size: 13px; }
+footer p { margin: 0 0 6px; max-width: 90ch; }
+
+@media (max-width: 960px) {
+  .feature-body, .about-grid { grid-template-columns: 1fr; }
+  .brand span { display: none; }
+}
+@media (max-width: 720px) {
+  .nav a { padding: 6px 8px; }
+  .beta { display: none; }
+  .feature-head { grid-template-columns: 1fr; }
+  .triptych { grid-template-columns: 1fr; }
+  .stage { aspect-ratio: 4 / 5; }
+  .stage img.poster { object-position: 40% 50%; }
+  .figure .gate { width: min(62vw, 340px); }
+  .figure .eros { width: min(26vw, 150px); }
+  .hero-foot { flex-direction: column; gap: 2px; }
+  .hero-foot span:last-child { text-align: left; }
+}
+@media (max-width: 520px) { .nav { display: none; } .beta { display: inline-block; margin-left: auto; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./" aria-label="3DAph, home">
+    <svg viewBox="104 60 292 240" fill="none" stroke="currentColor" stroke-width="12" aria-hidden="true">
+      <path d="M142 72H358M153 95H347M215 138V293M250 138V293M285 138V293M181 183V293M319 183V293"/>
+      <circle cx="153.3" cy="131.7" r="36.7"/><circle cx="346.7" cy="131.7" r="36.7"/>
+    </svg>
+    <b>3DAph</b><span>Aphrodisias in three dimensions</span>
+  </a>
+  <nav class="nav" aria-label="Site">
+    <a href="#bouleuterion">Bouleuterion</a><a href="#models">Models</a><a href="#method">Method</a><a href="#about">About</a>
+  </nav>
+  <span class="beta" title="A public preview: the site and the first model are being tested">Beta · Nov 2026</span>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-text">
+      <h1 id="hero-title">Written landscapes of late antique Aphrodisias</h1>
+      <p class="sub">The inscriptions of the city, read in the buildings that carried them</p>
+      <div class="cta">
+        <a class="act primary" href="#bouleuterion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>Explore the Bouleuterion</a>
+        <a class="act" href="#method">How the models are made</a>
+      </div>
+    </div>
+    <div class="figure" aria-hidden="true">
+      <div class="glow"></div>
+      <img class="eros l" src="img/eros.webp" alt="" width="719" height="760">
+      <img class="gate" src="img/gate.webp" alt="" width="1100" height="916">
+      <img class="eros r" src="img/eros.webp" alt="" width="719" height="760">
+    </div>
+    <div class="hero-foot"><span>Inscribed block of the North-West Gate · photograph, recoloured</span><span>University of Oxford · UKRI · IAph2007 · surveys 2024–25</span></div>
+  </section>
+
+  <section class="block" id="bouleuterion" aria-labelledby="boul-title">
+    <div class="wrap">
+      <div class="feature-head">
+        <div>
+          <p class="kicker">First model online · version 2026.11</p>
+          <h2 class="sec" id="boul-title">The Bouleuterion</h2>
+          <p class="lede">The council house of Aphrodisias and its court, from the first council house of the early empire to Ampelios’s ‘palaestra’ of about AD 500: the building as surveyed in August 2024, restored from its publications, with the texts cut on its seats, bases and stage where they stand.</p>
+        </div>
+        <span class="status"><i></i>Public beta</span>
+      </div>
+
+      <div class="stage" id="stage">
+        <img class="poster" src="img/boul-survey.webp" alt="The Bouleuterion as surveyed in August 2024: the rows of the cavea, the orchestra and the podia of the stage front, with markers where inscriptions are placed" width="1144" height="926">
+        <div class="veil"></div>
+        <div class="load">
+          <button class="act primary" type="button" id="loadModel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>Load the 3D model here</button>
+          <small>about 8 MB · 21 MB with the survey · best on a desktop or laptop</small>
+        </div>
+      </div>
+      <div class="stage-bar">
+        <a class="btn" href="bouleuterion/" id="openFull">Open the model full page ↗</a>
+        <button class="btn" type="button" id="fsModel" hidden>Full screen</button>
+        <button class="btn" type="button" id="closeModel" hidden>Unload</button>
+        <span class="sp"></span>
+        <span class="fine">Drag to turn, right-drag to move, scroll to zoom; <span class="mono">H</span> returns to the overview.</span>
+      </div>
+
+      <div class="feature-body">
+        <div class="prose">
+          <p>North of the Agora, between its North Stoa and the sanctuary of Aphrodite, stands one of the best-preserved council houses of Roman Asia Minor: a semicircular auditorium over vaulted chambers, closed on the south by a stage with a two-storey columnar front. It was built about AD 200 by the brothers Attalos and Diogenes, refurbished with statues in the late fourth century, and turned by Ampelios about 500 into an open ‘palaestra’.</p>
+          <p>The model sets the published reconstructions of U. Quatember (after L. Bier) on the 2024 survey and places 38 of the building’s 112 texts where they were cut: the seat inscriptions block by block and row by row, the statue bases, Ampelios’s inscription on the stage rim, the graffiti behind the stage. Every reconstructed part has a card with its sources, its grade of evidence and the reason for it; the disagreements between the sources are listed with what the model does about each.</p>
+          <p class="kicker" style="margin-top:22px">Go straight to</p>
+          <ul class="goto">
+            <li><a href="bouleuterion/#phase=B&amp;view=cavea" data-hash="phase=B&amp;view=cavea"><span>B</span><span>The council house of about AD 200 <em>· from the rows</em></span></a></li>
+            <li><a href="bouleuterion/#text=2.19" data-hash="text=2.19"><span>2.19</span><span>Ampelios restores the ‘palaestra’ <em>· the inscription on the stage rim</em></span></a></li>
+            <li><a href="bouleuterion/#phase=B&amp;view=seatsB&amp;tab=texts" data-hash="phase=B&amp;view=seatsB&amp;tab=texts"><span>PPA</span><span>Seat inscriptions of the cavea <em>· by block and row</em></span></a></li>
+            <li><a href="bouleuterion/#phase=A&amp;view=early" data-hash="phase=A&amp;view=early"><span>A</span><span>The first council house <em>· under the later stage</em></span></a></li>
+            <li><a href="bouleuterion/#phase=B&amp;style=certainty&amp;view=overview&amp;tab=evidence" data-hash="phase=B&amp;style=certainty&amp;view=overview&amp;tab=evidence"><span>I–V</span><span>The evidence, part by part <em>· colours and the share of hypothesis</em></span></a></li>
+            <li><a href="bouleuterion/#phase=S&amp;view=surveyOverview" data-hash="phase=S&amp;view=surveyOverview"><span>2024</span><span>The survey of 18 August 2024 <em>· 905 photographs</em></span></a></li>
+            <li><a href="bouleuterion/#tab=about" data-hash="tab=about"><span>i</span><span>Method and declaration <em>· purpose, limits, citation</em></span></a></li>
+          </ul>
+        </div>
+        <aside class="facts" aria-label="The model in figures">
+          <h3>The model in figures</h3>
+          <dl>
+            <dt>Phases</dt><dd>Early Imperial · c. AD 200 · c. 390 · c. 500 · the survey of 2024</dd>
+            <dt>Texts</dt><dd>112 records (IAph2007 section 2 and related texts), 38 placed on the stones</dd>
+            <dt>Parts</dt><dd>96, each with sources, a grade I–V or context, and the reason for the grade</dd>
+            <dt>Hypothesis</dt><dd>Of the surface shown for about AD 200, 91 % is by analogy or conjecture (IV–V)
+              <div class="bar" role="img" aria-label="Share of the reconstructed surface by grade, about AD 200: I 3 %, II 5 %, III 1 %, IV 76 %, V 15 %"><span style="width:3%;background:var(--g1)"></span><span style="width:5%;background:var(--g2)"></span><span style="width:1%;background:var(--g3)"></span><span style="width:76%;background:var(--g4)"></span><span style="width:15%;background:var(--g5)"></span></div>
+              <span class="fine">I 3 · II 5 · III 1 · IV 76 · V 15 %, by area</span></dd>
+            <dt>Apparatus</dt><dd>31 disagreements between the sources, with what the model does about each</dd>
+            <dt>Not read</dt><dd>Bier and Reynolds in Aphrodisias Papers 4 (2008), the building’s main publications; the cards say so where it matters</dd>
+            <dt>Cite</dt><dd>A. Avdokhin, <i>Bouleuterion of Aphrodisias</i>, version 2026.11 (27 November 2026)</dd>
+            <dt>Data</dt><dd class="dl"><a href="bouleuterion/export/elements.csv" download>elements.csv</a> · <a href="bouleuterion/export/inscription_positions.csv" download>positions.csv</a> · <a href="bouleuterion/export/discrepancies.csv" download>discrepancies.csv</a></dd>
+          </dl>
+        </aside>
+      </div>
+
+      <div class="triptych">
+        <figure><img src="img/boul-survey.webp" alt="The surveyed remains, August 2024" loading="lazy" width="1144" height="926"><figcaption><b>Surveyed.</b> The building as it stands, from 905 photographs.</figcaption></figure>
+        <figure><img src="img/boul-palaestra.webp" alt="The model in phase D, about AD 500, with the roof removed" loading="lazy" width="1144" height="926"><figcaption><b>Restored.</b> About AD 500: the roof gone, the orchestra enlarged.</figcaption></figure>
+        <figure><img src="img/boul-evidence.webp" alt="The model about AD 200 coloured by the basis of evidence of each part" loading="lazy" width="1144" height="926"><figcaption><b>Graded.</b> Each part by its evidence, darkest for the firmest.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="models" aria-labelledby="models-title">
+    <div class="wrap">
+      <p class="kicker">Sites and models</p>
+      <h2 class="sec" id="models-title">The models</h2>
+      <p class="lede">Each model sets the published reconstructions on the remains as surveyed and places the inscriptions where they were cut, painted or scratched. The Bouleuterion is the first to go online; the others follow as they are prepared for publication.</p>
+      <div class="grid">
+        <a class="card" href="#bouleuterion"><div class="pic"><span class="chip live">Online · beta</span><img src="img/boul-material.webp" alt="" loading="lazy"></div>
+          <div class="body"><h3>Bouleuterion</h3><span class="what">The council house and its court</span><span class="meta">1st c. BC – c. AD 500 · 112 texts · survey 2024</span></div></a>
+        <div class="card soon"><div class="pic"><span class="chip">In preparation</span><img src="img/models/theatre.webp" alt="" loading="lazy"></div>
+          <div class="body"><h3>Theatre, Tetrastoon and Theatre Baths</h3><span class="what">One walkable model of the theatre quarter</span><span class="meta">28 BC – 6th c. AD · 404 texts · surveys 2024–25</span></div></div>
+        <div class="card soon"><div class="pic"><span class="chip">In preparation</span><img src="img/models/temple-church.webp" alt="" loading="lazy"></div>
+          <div class="body"><h3>Temple-Church</h3><span class="what">The temple of Aphrodite and the church built from it</span><span class="meta">c. 20 BC – 11th c. · 150 texts</span></div></div>
+        <div class="card soon"><div class="pic"><span class="chip">In preparation</span><img src="img/models/place-of-palms.webp" alt="" loading="lazy"></div>
+          <div class="body"><h3>Place of Palms and Propylon</h3><span class="what">The pool, its stoas and the Propylon</span><span class="meta">graffiti, gameboards, masons’ marks and texts</span></div></div>
+        <div class="card soon"><div class="pic"><span class="chip">In preparation</span><img src="img/models/cavea-plan.webp" alt="" loading="lazy"></div>
+          <div class="body"><h3>Cavea stone plan</h3><span class="what">Every seat block of the theatre, on the 2024 survey</span><span class="meta">interactive plan · texts on their stones</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="method" aria-labelledby="method-title">
+    <div class="wrap">
+      <p class="kicker">Method</p>
+      <h2 class="sec" id="method-title">How to read the models</h2>
+      <p class="lede">A reconstruction is an argument. Every part of every model says what it rests on, so that the surveyed stone, the published restoration and the guess can be told apart, on screen and in the data.</p>
+      <div class="scale" role="list" aria-label="The scale of evidence">
+        <div class="row" role="listitem"><span class="sw" style="background:var(--g1)"></span><span class="id">I</span><p><b>Surveyed.</b> Measured on the photogrammetric surveys: the remains as they stand today. Stone reset or re-erected in modern times is hatched.</p></div>
+        <div class="row" role="listitem"><span class="sw" style="background:var(--g2)"></span><span class="id">II</span><p><b>Recorded for this building.</b> A dimension, position or feature given in its publications. A small-scale state plan counts for position only.</p></div>
+        <div class="row" role="listitem"><span class="sw" style="background:var(--g3)"></span><span class="id">III</span><p><b>Derived from the remains.</b> Symmetry, interpolation, the completion of a preserved member, a block put in its place in a stone-for-stone restitution.</p></div>
+        <div class="row" role="listitem"><span class="sw" style="background:var(--g4)"></span><span class="id">IV</span><p><b>By analogy or restitution.</b> After a parallel, or after a published restitution where no block fixes the form.</p></div>
+        <div class="row" role="listitem"><span class="sw" style="background:var(--g5)"></span><span class="id">V</span><p><b>Conjectural.</b> No evidence for the form; drawn so that the volume of the building can be read.</p></div>
+        <div class="row" role="listitem"><span class="sw" style="background:var(--gx)"></span><span class="id">–</span><p><b>Context.</b> Ground and neighbouring buildings, drawn for orientation and not assessed.</p></div>
+      </div>
+      <div class="principles">
+        <div><h3>A card for every part</h3><p>Its grade, a second grade for an aspect that differs (a wall recorded on plan, restored in height), its sources with page or figure, the reason for the grade in a phrase, and the full note.</p></div>
+        <div><h3>How much is hypothesis</h3><p>For the phase on screen, the share of the reconstructed surface in each grade. Counting parts hides how much of a building is roof and upper wall.</p></div>
+        <div><h3>An apparatus of disagreements</h3><p>Where publications, survey and plans disagree, the model says so, numbers the disagreement and states what it does about it.</p></div>
+        <div><h3>Versions and citation</h3><p>Each model has a version, a list of changes and a citation. The cards, positions and disagreements can be downloaded as tables.</p></div>
+        <div><h3>A declaration</h3><p>What the model is for, what was measured and how, what software was used, how an AI coding assistant was used, and the known weaknesses.</p></div>
+        <div><h3>Not a measured drawing</h3><p>The surveys have no ground control and some have no scale bar. The models are for studying where texts were cut, seen and found, not for taking dimensions.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="about" aria-labelledby="about-title">
+    <div class="wrap">
+      <p class="kicker">About</p>
+      <h2 class="sec" id="about-title">The project</h2>
+      <div class="about-grid">
+        <div class="prose">
+          <p>3DAph re-evaluates the role of inscribed texts in the urban environment of the ancient world. By building three-dimensional models of the monuments of Aphrodisias on new surveys, it puts inscriptions back into their architectural contexts, so that we can ask how writing shaped memory, religion and civic identity, and how the texts were seen by those who passed them.</p>
+          <p>The models are research tools first: each is versioned, documented and citable, and will be archived with a DOI. This page is a public beta, made to test how the models are hosted and embedded. Corrections and comments are welcome as <a href="https://github.com/poikiloteros/3DAph_bouleuterion_beta/issues">issues on GitHub</a>.</p>
+        </div>
+        <dl class="credits">
+          <dt>Surveys, models and code</dt><dd>A. Avdokhin, 2024–26</dd>
+          <dt>Inscriptions</dt><dd>Texts, translations and dates from <a href="https://insaph.kcl.ac.uk/iaph2007/">Inscriptions of Aphrodisias (IAph2007)</a>, J. Reynolds, C. Roueché, G. Bodard (CC BY 2.5), and <a href="https://insaph.kcl.ac.uk/ala2004/">ALA 2004</a>, C. Roueché (CC BY 2.5)</dd>
+          <dt>Reconstructions followed</dt><dd>Those published for each building, named on every card; for the Bouleuterion, U. Quatember after L. Bier, and C. H. Hallett and U. Quatember</dd>
+          <dt>Software</dt><dd>Agisoft Metashape; Python; Three.js, three-mesh-bvh, three-gpu-pathtracer (MIT)</dd>
+          <dt>Terms</dt><dd>© A. Avdokhin 2024–26; no licence for reuse has been set yet</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>3DAph · public beta, November 2026. The model’s cards have not yet been checked against their cited pages; see Method and declaration in the model.</p>
+    <p>University of Oxford · UKRI</p>
+  </div>
+</footer>
+
+<script>
+// The model is loaded only when asked for: the poster costs 0.15 MB, the model about 8 MB. Links in "Go straight to"
+// open the model full page without JavaScript; with it, they steer the embedded model by changing its address after
+// the hash (the viewer follows such changes without reloading).
+(() => {
+  const MODEL = 'bouleuterion/';
+  const stage = document.getElementById('stage');
+  const btnFs = document.getElementById('fsModel'), btnClose = document.getElementById('closeModel'), openFull = document.getElementById('openFull');
+  const poster = stage.innerHTML;
+  let frame = null;
+  function load(hash) {
+    const h = (hash || 'phase=B') + '&theme=dark';
+    if (frame) { frame.src = MODEL + '#' + h; return; }
+    frame = document.createElement('iframe');
+    frame.title = 'The Bouleuterion of Aphrodisias, interactive 3D model';
+    frame.allow = 'fullscreen';
+    frame.src = MODEL + '#' + h;
+    stage.innerHTML = ''; stage.append(frame);
+    btnFs.hidden = !(stage.requestFullscreen || stage.webkitRequestFullscreen); btnClose.hidden = false;
+    frame.focus();
+  }
+  const phone = () => window.matchMedia('(max-width: 720px)').matches;
+  // phones: the viewer needs the whole screen, so the button opens it full page
+  if (phone()) { const b = document.getElementById('loadModel'); b.lastChild.textContent = 'Open the 3D model'; }
+  document.getElementById('loadModel').addEventListener('click', () => { if (phone()) location.href = MODEL + '#phase=B'; else load(); });
+  btnClose.addEventListener('click', () => { frame = null; stage.innerHTML = poster; btnFs.hidden = btnClose.hidden = true; document.getElementById('loadModel').addEventListener('click', () => load()); });
+  btnFs.addEventListener('click', () => { (stage.requestFullscreen || stage.webkitRequestFullscreen).call(stage); });
+  openFull.addEventListener('click', (e) => { if (!frame) return; try { const h = frame.contentWindow.location.hash; if (h) { e.preventDefault(); window.open(MODEL + h.replace(/&?theme=dark/, ''), '_blank', 'noopener'); } } catch (err) { /* another origin: open as is */ } });
+  for (const a of document.querySelectorAll('.goto a[data-hash]')) {
+    a.addEventListener('click', (e) => {
+      if (phone()) return;   // phones: the full page
+      e.preventDefault();
+      load(a.dataset.hash);
+      stage.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    });
+  }
+})();
+</script>
+</body>
+</html>
